@@ -12,8 +12,6 @@
 
         public int NombreIndicesParEnigme { get; set; }
 
-        public List<Partie> Parties { get; set; } = new List<Partie>();
-
         public List<Enigme> Enigmes { get; set; } = new List<Enigme>();
     }
 }

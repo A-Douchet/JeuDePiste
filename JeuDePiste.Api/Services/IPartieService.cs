@@ -1,8 +1,28 @@
-﻿namespace JeuDePiste.Api.Services
+﻿using JeuDePiste.Shared.DTOs;
+
+namespace JeuDePiste.Api.Services
 {
     public interface IPartieService
     {
+        /// <summary>
+        /// Crée une partie de l'aventure choisie par le joueur.
+        /// </summary>
+        /// <param name="aventureId">L'identifiant de l'aventure.</param>
+        /// <returns>L'identifiant de la partie créée ou <c>null</c> si l'aventure n'existe pas.</returns>
         Task<int?> DemarrerPartieAsync(int aventureId);
-        
+
+        /// <summary>
+        /// Indique si la partie existe.
+        /// </summary>
+        /// <param name="partieId">L'identifiant de la partie.</param>
+        /// <returns><c>true</c> si elle existe, sinon <c>false</c>.</returns>
+        Task<bool> PartieExisteAsync(int partieId);
+
+        /// <summary>
+        /// Détermine l'énigme en cours de la partie. La première dans l'ordre de la numérotation des énigmes qui n'est ni passée ni résolue.
+        /// </summary>
+        /// <param name="partieId">L'identifiant de la partie.</param>
+        /// <returns>Le DTO de l'énigme en cours ou <c>null</c> si la partie est terminée.</returns>
+        Task<EnigmeEnCoursDTO?> ObtenirEnigmeEnCoursAsync(int partieId);        
     }
 }

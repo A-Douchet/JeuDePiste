@@ -1,4 +1,5 @@
-﻿using JeuDePiste.Api.Services;
+﻿using JeuDePiste.Api.Models;
+using JeuDePiste.Api.Services;
 using JeuDePiste.Shared.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +14,26 @@ namespace JeuDePiste.Api.Controllers
         public PartiesController(IPartieService partieService)
         {
             _partieService = partieService;
+        }
+
+        [HttpGet("{partieId:int}/enigme-en-cours")]
+        public async Task<ActionResult<EnigmeEnCoursDTO>> ObtenirEnigmeEnCours(int partieId)
+        {
+            bool partieExistante = await _partieService.PartieExisteAsync(partieId);
+
+            if (!partieExistante)
+            {
+                return NotFound();
+            }
+
+            EnigmeEnCoursDTO? enigmeEnCoursDTO = await _partieService.ObtenirEnigmeEnCoursAsync(partieId);
+
+            if (enigmeEnCoursDTO == null)
+            {
+                return NoContent();
+            }
+
+            return Ok(enigmeEnCoursDTO);
         }
 
         [HttpPost]

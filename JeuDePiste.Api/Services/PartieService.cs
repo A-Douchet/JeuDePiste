@@ -1,5 +1,7 @@
 ﻿using JeuDePiste.Api.Data;
 using JeuDePiste.Api.Models;
+using JeuDePiste.Shared.DTOs;
+using JeuDePiste.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace JeuDePiste.Api.Services
@@ -8,7 +10,7 @@ namespace JeuDePiste.Api.Services
     {
         private readonly ApplicationDbContext _dbContext;
 
-        public PartieService (ApplicationDbContext dbContext)
+        public PartieService(ApplicationDbContext dbContext)
         {
             _dbContext = dbContext;
         }
@@ -30,5 +32,83 @@ namespace JeuDePiste.Api.Services
 
             return nouvellePartie.Id;
         }
+
+        public Task<bool> PartieExisteAsync(int partieId)
+        {
+            return _dbContext.Parties.AnyAsync(p => p.Id == partieId);
+        }
+
+        public async Task<EnigmeEnCoursDTO?> ObtenirEnigmeEnCoursAsync(int partieId)
+        {
+            var partie = await _dbContext.Parties.FirstOrDefaultAsync(p => p.Id == partieId);
+
+            if (partie == null)
+            {
+                return null;
+            }
+
+            List<Enigme> enigmes = await _dbContext.Enigmes
+                .Where(e => e.AventureId == partie.AventureId)
+                .OrderBy(e => e.Numero)
+                .ToListAsync();
+
+            List<ProgressionEnigme> progressionsEnigmes = await _dbContext.ProgressionsEnigmes
+                .Where(p => p.PartieId == partieId)
+                .ToListAsync();
+
+            // L'énigme en cours est la première, dans l'ordre des numéros, qui n'est ni résolue ni passée.
+
+            Enigme? enigmeEnCours = null;
+            ProgressionEnigme? progressionEnigme = null;
+
+            foreach (var enigme in enigmes)
+            {
+                progressionEnigme = progressionsEnigmes.FirstOrDefault(p => p.EnigmeId == enigme.Id);
+
+                if (progressionEnigme == null || progressionEnigme.Statut == StatutEnigme.EnCours)
+                {
+                    enigmeEnCours = enigme;
+                    break;
+                }
+            }
+
+            if (enigmeEnCours == null)
+            {
+                return null;
+            }
+
+            List<string> indices = new List<string>();
+
+            if (progressionEnigme != null)
+            {
+                int nombreIndicesReveles = progressionEnigme.NombreIndicesUtilises;
+
+                for (int i = 0; i < nombreIndicesReveles; i++)
+                {
+                    string indiceAAjouter = enigmeEnCours.Indices[i];
+                    indices.Add(indiceAAjouter);
+                }
+            }
+
+            EnigmeEnCoursDTO enigmeEnCoursDTO = new EnigmeEnCoursDTO
+            {
+                Numero = enigmeEnCours.Numero,
+
+                Titre = enigmeEnCours.Titre,
+
+                Enonce = enigmeEnCours.Enonce,
+
+                Image = enigmeEnCours.Image,
+
+                NombreIndices = enigmeEnCours.Indices.Count(),
+
+                IndicesDejaReveles = indices
+            };
+
+            return enigmeEnCoursDTO;
+
+        }
+
+
     }
 }

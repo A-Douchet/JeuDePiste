@@ -2,8 +2,6 @@
 {
     public class EnigmeEnCoursDTO
     {
-        public class EnigmeDTO
-        {
             public int Numero { get; set; }
 
             public string? Titre { get; set; }
@@ -15,7 +13,7 @@
             public int NombreIndices { get; set; }
 
             public List<string> IndicesDejaReveles { get; set; } = new List<string>();
-        }
+        
     }
 
 }

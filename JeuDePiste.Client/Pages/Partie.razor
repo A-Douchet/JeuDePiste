@@ -1,0 +1,46 @@
+﻿@page "/partie/{PartieId:int}"
+@inject HttpClient Http
+@using JeuDePiste.Shared.DTOs
+
+
+<h1>Partie</h1>
+
+@if (enigme == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Numéro</th>
+                <th>Titre </th>
+                <th>Enoncé</th>
+                <th>Nombre d'indices</th>
+            </tr>
+        </thead>
+        <tbody>
+                <tr>
+                    <td>@enigme.Numero</td>
+                    <td>@enigme.Titre</td>
+                    <td>@enigme.Enonce</td>
+                    <td>@enigme.NombreIndices</td>
+                </tr>            
+        </tbody>
+    </table>
+}
+
+@code
+{
+    [Parameter]
+    public int PartieId { get; set; }
+
+
+    private EnigmeEnCoursDTO? enigme;
+
+    protected override async Task OnInitializedAsync()
+    {
+        enigme = await Http.GetFromJsonAsync<EnigmeEnCoursDTO>($"api/parties/{PartieId}/enigme-en-cours");
+    }
+}

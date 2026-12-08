@@ -1,17 +1,13 @@
-﻿@page "/"
+﻿@using JeuDePiste.Shared.DTOs
+@page "/"
 @inject HttpClient Http
-@using JeuDePiste.Shared.DTOs
+@inject NavigationManager Navigation
 
 <PageTitle>Accueil</PageTitle>
 
 <h1>Bienvenue !</h1>
 
-@if (partieId != null)
-{
-    <p role="status">Identifiant partie : @partieId</p>
-}
-
-<button class="btn btn-primary" @onclick="CreerPartie">Créer une partie</button>
+<button class="btn btn-primary" @onclick="CreerPartie">Commencer l'aventure'</button>
 
 @code 
 {
@@ -27,8 +23,9 @@
 
         if (resultat != null)
         {
-            partieId = resultat.PartieId;
+            Navigation.NavigateTo($"/partie/{resultat.PartieId}");
         }
+
 
     }
 

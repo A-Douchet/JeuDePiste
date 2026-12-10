@@ -6,7 +6,7 @@ namespace JeuDePiste.Api.Services
     {
         public static string Normaliser(string texteAAnalyser)
         {
-            StringBuilder texteNormalise = new StringBuilder("");
+            StringBuilder texteNormalise = new StringBuilder();
 
             texteAAnalyser = texteAAnalyser.ToLowerInvariant();
             texteAAnalyser = texteAAnalyser.Normalize(NormalizationForm.FormD);
@@ -24,7 +24,15 @@ namespace JeuDePiste.Api.Services
 
         public static bool EstCorrecte(string reponseDuJoueur, List<string> reponsesAttendues)
         {
-            throw new NotImplementedException();
+
+            string reponseDuJoueurNormalisee = Normaliser(reponseDuJoueur);
+
+            if (reponseDuJoueurNormalisee == "")
+            {
+                return false;
+            }
+
+            return reponsesAttendues.Any(r => Normaliser(r) == reponseDuJoueurNormalisee);
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using JeuDePiste.Api.Data;
 using JeuDePiste.Api.Models;
-using JeuDePiste.Shared.DTOs;
+using JeuDePiste.Shared.DTOs.Resultats;
 using JeuDePiste.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 

@@ -1,13 +1,13 @@
 ﻿@page "/partie/{PartieId:int}"
 @inject HttpClient Http
-@using JeuDePiste.Shared.DTOs
+@using JeuDePiste.Shared.DTOs.Resultats
 
 
 <h1>Partie</h1>
 
 @if (enigme == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>Chargement...</em></p>
 }
 else
 {

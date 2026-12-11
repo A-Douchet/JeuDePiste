@@ -1,6 +1,6 @@
-﻿using JeuDePiste.Api.Models;
-using JeuDePiste.Api.Services;
-using JeuDePiste.Shared.DTOs;
+﻿using JeuDePiste.Api.Services;
+using JeuDePiste.Shared.DTOs.Requetes;
+using JeuDePiste.Shared.DTOs.Resultats;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JeuDePiste.Api.Controllers
@@ -15,6 +15,8 @@ namespace JeuDePiste.Api.Controllers
         {
             _partieService = partieService;
         }
+
+
 
         [HttpGet("{partieId:int}/enigme-en-cours")]
         public async Task<ActionResult<EnigmeEnCoursDTO>> ObtenirEnigmeEnCours(int partieId)

@@ -1,4 +1,4 @@
-﻿using JeuDePiste.Shared.DTOs;
+﻿using JeuDePiste.Shared.DTOs.Resultats;
 
 namespace JeuDePiste.Api.Services
 {

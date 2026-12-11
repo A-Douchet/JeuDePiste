@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace JeuDePiste.Shared.DTOs
+namespace JeuDePiste.Shared.DTOs.Requetes
 {
     public class CreationDePartieDTO
     {

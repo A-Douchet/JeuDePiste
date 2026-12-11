@@ -1,4 +1,4 @@
-﻿namespace JeuDePiste.Shared.DTOs
+﻿namespace JeuDePiste.Shared.DTOs.Resultats
 {
     public class EnigmeEnCoursDTO
     {

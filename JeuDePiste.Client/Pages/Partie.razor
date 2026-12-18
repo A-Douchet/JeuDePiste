@@ -1,11 +1,20 @@
 ﻿@page "/partie/{PartieId:int}"
 @inject HttpClient Http
+@inject NavigationManager Navigation
+@using System.Net
+@using JeuDePiste.Shared.DTOs.Requetes
 @using JeuDePiste.Shared.DTOs.Resultats
 
 
 <h1>Partie</h1>
 
-@if (enigme == null)
+@if (partieTerminee == true)
+{
+    <div>
+        <p class="text-success">Partie terminée !</p>
+    </div>
+}
+else if (enigme == null)
 {
     <p><em>Chargement...</em></p>
 }
@@ -16,31 +25,87 @@ else
             <tr>
                 <th>Numéro</th>
                 <th>Titre </th>
-                <th>Enoncé</th>
+                <th>Énoncé</th>
                 <th>Nombre d'indices</th>
             </tr>
         </thead>
         <tbody>
-                <tr>
-                    <td>@enigme.Numero</td>
-                    <td>@enigme.Titre</td>
-                    <td>@enigme.Enonce</td>
-                    <td>@enigme.NombreIndices</td>
-                </tr>            
+            <tr>
+                <td>@enigme.Numero</td>
+                <td>@enigme.Titre</td>
+                <td>@enigme.Enonce</td>
+                <td>@enigme.NombreIndices</td>
+            </tr>
         </tbody>
     </table>
+
+    @if (dernierResultat != null)
+    {
+        @if (!dernierResultat.EstCorrecte)
+        {
+            <p class="text-danger">Mauvaise réponse !</p>
+        }
+        else
+        {
+            <p class="text-success">Bonne réponse !</p>
+        
+            <button class="btn btn-primary" @onclick="ChargerEnigmeAsync">Énigme suivante</button>
+        }
+    }
+    
+    @if (dernierResultat == null || dernierResultat.EstCorrecte == false)
+    {
+        <input class="form-control" @bind="reponseSaisie" />
+        <button class="btn btn-primary" @onclick="EnvoyerReponse">Envoyer réponse</button>
+    }
+
+
 }
+
 
 @code
 {
     [Parameter]
     public int PartieId { get; set; }
 
-
     private EnigmeEnCoursDTO? enigme;
+    private string reponseSaisie = string.Empty;
+    private ResultatSuiteReponseDTO? dernierResultat;
+    private bool partieTerminee = false;
+
+    private async Task ChargerEnigmeAsync()
+    {
+        HttpResponseMessage reponse = await Http.GetAsync($"api/parties/{PartieId}/enigme-en-cours");
+
+        if (reponse.StatusCode == HttpStatusCode.NoContent)
+        {
+            partieTerminee = true;
+        }
+        else
+        {
+            enigme = await reponse.Content.ReadFromJsonAsync<EnigmeEnCoursDTO>();
+            dernierResultat = null;
+            reponseSaisie = string.Empty;
+        }
+
+
+    }
 
     protected override async Task OnInitializedAsync()
     {
-        enigme = await Http.GetFromJsonAsync<EnigmeEnCoursDTO>($"api/parties/{PartieId}/enigme-en-cours");
+        await ChargerEnigmeAsync();
     }
+
+    private async Task EnvoyerReponse()
+    {
+        ReponseEnigmeDTO reponseEnigme = new ReponseEnigmeDTO { Reponse = reponseSaisie };
+
+        HttpResponseMessage reponse = await Http.PostAsJsonAsync($"api/parties/{PartieId}/reponses", reponseEnigme);
+
+        ResultatSuiteReponseDTO? resultat = await reponse.Content.ReadFromJsonAsync<ResultatSuiteReponseDTO>();
+
+        dernierResultat = resultat;
+    }
+
+
 }

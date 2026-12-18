@@ -40,37 +40,7 @@ namespace JeuDePiste.Api.Services
 
         public async Task<EnigmeEnCoursDTO?> ObtenirEnigmeEnCoursAsync(int partieId)
         {
-            var partie = await _dbContext.Parties.FirstOrDefaultAsync(p => p.Id == partieId);
-
-            if (partie == null)
-            {
-                return null;
-            }
-
-            List<Enigme> enigmes = await _dbContext.Enigmes
-                .Where(e => e.AventureId == partie.AventureId)
-                .OrderBy(e => e.Numero)
-                .ToListAsync();
-
-            List<ProgressionEnigme> progressionsEnigmes = await _dbContext.ProgressionsEnigmes
-                .Where(p => p.PartieId == partieId)
-                .ToListAsync();
-
-            // L'énigme en cours est la première, dans l'ordre des numéros, qui n'est ni résolue ni passée.
-
-            Enigme? enigmeEnCours = null;
-            ProgressionEnigme? progressionEnigme = null;
-
-            foreach (var enigme in enigmes)
-            {
-                progressionEnigme = progressionsEnigmes.FirstOrDefault(p => p.EnigmeId == enigme.Id);
-
-                if (progressionEnigme == null || progressionEnigme.Statut == StatutEnigme.EnCours)
-                {
-                    enigmeEnCours = enigme;
-                    break;
-                }
-            }
+            var (enigmeEnCours, progressionEnigme) = await TrouverEnigmeEnCoursAsync(partieId);
 
             if (enigmeEnCours == null)
             {
@@ -109,6 +79,88 @@ namespace JeuDePiste.Api.Services
 
         }
 
+        public async Task<ResultatSuiteReponseDTO?> TraiterReponseJoueurAsync(int partieId, string reponse)
+        {
+            var (enigmeEnCours, progression) = await TrouverEnigmeEnCoursAsync(partieId);
+
+            if (enigmeEnCours == null)
+            {
+                return null;
+            }
+
+            if (progression == null)
+            {
+                progression = new ProgressionEnigme
+                {
+                    PartieId = partieId,
+                    EnigmeId = enigmeEnCours.Id,
+                    Statut = StatutEnigme.EnCours,
+                    NombreIndicesUtilises = 0,
+                    NombreTentatives = 0
+                };
+
+                _dbContext.ProgressionsEnigmes.Add(progression);
+            }
+            
+            progression.NombreTentatives++;
+
+            bool reponseCorrecte = VerificateurReponse.EstCorrecte(reponse, enigmeEnCours.Reponses);
+
+            if (reponseCorrecte)
+            {
+                progression.Statut = StatutEnigme.Resolue;
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            return new ResultatSuiteReponseDTO { EstCorrecte = reponseCorrecte };
+        }
+
+
+
+        private async Task<(Enigme? enigme, ProgressionEnigme? progression)> TrouverEnigmeEnCoursAsync(int partieId)
+        {
+            var partie = await _dbContext.Parties.FirstOrDefaultAsync(p => p.Id == partieId);
+
+            if (partie == null)
+            {
+                return (null, null);
+            }
+
+            List<Enigme> enigmes = await _dbContext.Enigmes
+                .Where(e => e.AventureId == partie.AventureId)
+                .OrderBy(e => e.Numero)
+                .ToListAsync();
+
+            List<ProgressionEnigme> progressionsEnigmes = await _dbContext.ProgressionsEnigmes
+                .Where(p => p.PartieId == partieId)
+                .ToListAsync();
+
+            // L'énigme en cours est la première, dans l'ordre des numéros, qui n'est ni résolue ni passée.
+
+            Enigme? enigmeEnCours = null;
+            ProgressionEnigme? progressionEnigme = null;
+
+            foreach (var enigme in enigmes)
+            {
+                progressionEnigme = progressionsEnigmes.FirstOrDefault(p => p.EnigmeId == enigme.Id);
+
+                if (progressionEnigme == null || progressionEnigme.Statut == StatutEnigme.EnCours)
+                {
+                    enigmeEnCours = enigme;
+                    break;
+                }
+            }
+
+            if (enigmeEnCours == null)
+            {
+                return (null, null);
+            }
+
+            return (enigmeEnCours, progressionEnigme);
+        }
+
 
     }
 }
+

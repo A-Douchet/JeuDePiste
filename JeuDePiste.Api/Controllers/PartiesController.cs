@@ -17,6 +17,8 @@ namespace JeuDePiste.Api.Controllers
         }
 
 
+        // GET
+
 
         [HttpGet("{partieId:int}/enigme-en-cours")]
         public async Task<ActionResult<EnigmeEnCoursDTO>> ObtenirEnigmeEnCours(int partieId)
@@ -38,6 +40,8 @@ namespace JeuDePiste.Api.Controllers
             return Ok(enigmeEnCoursDTO);
         }
 
+        // POST
+
         [HttpPost]
         public async Task<ActionResult<PartieEnCoursDTO>> DemarrerPartie(CreationDePartieDTO creationDePartieDTO)
         {
@@ -56,6 +60,29 @@ namespace JeuDePiste.Api.Controllers
             };
 
             return Created($"/api/parties/{partieId}", partieEnCoursDTO);
+
+        }
+
+        [HttpPost("{partieId:int}/reponses")]
+        public async Task<ActionResult<ResultatSuiteReponseDTO>> EnvoyerReponse(int partieId, ReponseEnigmeDTO reponseEnigmeDTO)
+        {
+            string reponseJoueur = reponseEnigmeDTO.Reponse;
+
+            bool partieExistante = await _partieService.PartieExisteAsync(partieId);
+
+            if (partieExistante == false)
+            {
+                return NotFound();
+            }
+
+            ResultatSuiteReponseDTO? resultatDTO = await _partieService.TraiterReponseJoueurAsync(partieId, reponseJoueur);
+
+            if (resultatDTO == null)
+            {
+                return Conflict();
+            }
+
+            return Ok(resultatDTO);
 
         }
 

@@ -1,4 +1,5 @@
-﻿using JeuDePiste.Shared.DTOs.Resultats;
+﻿using JeuDePiste.Shared.DTOs.Requetes;
+using JeuDePiste.Shared.DTOs.Resultats;
 
 namespace JeuDePiste.Api.Services
 {
@@ -23,6 +24,14 @@ namespace JeuDePiste.Api.Services
         /// </summary>
         /// <param name="partieId">L'identifiant de la partie.</param>
         /// <returns>Le DTO de l'énigme en cours ou <c>null</c> si la partie est terminée.</returns>
-        Task<EnigmeEnCoursDTO?> ObtenirEnigmeEnCoursAsync(int partieId);        
+        Task<EnigmeEnCoursDTO?> ObtenirEnigmeEnCoursAsync(int partieId);
+
+        /// <summary>
+        /// Enregistre la tentative, vérifie la réponse, et met à jour la progression.
+        /// </summary>
+        /// <param name="partieId">L'identifiant de la partie.</param>
+        /// <param name="reponse">La réponse du joueur</param>
+        /// <returns>Le résultat de la réponse donnée par le joueur ou <c>null</c> si la partie est terminée.</returns>
+        Task<ResultatSuiteReponseDTO?> TraiterReponseJoueurAsync(int partieId, string reponse);
     }
 }

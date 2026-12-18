@@ -33,5 +33,12 @@ namespace JeuDePiste.Api.Services
         /// <param name="reponse">La réponse du joueur</param>
         /// <returns>Le résultat de la réponse donnée par le joueur ou <c>null</c> si la partie est terminée.</returns>
         Task<ResultatSuiteReponseDTO?> TraiterReponseJoueurAsync(int partieId, string reponse);
+
+        /// <summary>
+        /// Révèle le prochain indice de l'énigme en cours et l'enregistre dans la progression.
+        /// </summary>
+        /// <param name="partieId">L'identifiant de la partie.</param>
+        /// <returns>Le premier indice à ne pas avoir encore été révélé au joueur ou <c>null</c> s'il n'y a pas ou plus d'indices ou si la partie est terminée.</returns>
+        Task<ResultatSuiteDemandeIndiceDTO?> TraiterDemandeIndiceAsync(int partieId);
     }
 }

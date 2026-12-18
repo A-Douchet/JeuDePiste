@@ -88,20 +88,8 @@ namespace JeuDePiste.Api.Services
                 return null;
             }
 
-            if (progression == null)
-            {
-                progression = new ProgressionEnigme
-                {
-                    PartieId = partieId,
-                    EnigmeId = enigmeEnCours.Id,
-                    Statut = StatutEnigme.EnCours,
-                    NombreIndicesUtilises = 0,
-                    NombreTentatives = 0
-                };
+            progression = ObtenirOuCreerProgression(partieId, enigmeEnCours, progression);
 
-                _dbContext.ProgressionsEnigmes.Add(progression);
-            }
-            
             progression.NombreTentatives++;
 
             bool reponseCorrecte = VerificateurReponse.EstCorrecte(reponse, enigmeEnCours.Reponses);
@@ -116,7 +104,36 @@ namespace JeuDePiste.Api.Services
             return new ResultatSuiteReponseDTO { EstCorrecte = reponseCorrecte };
         }
 
+        public async Task<ResultatSuiteDemandeIndiceDTO?> TraiterDemandeIndiceAsync(int partieId)
+        {
+            var (enigmeEnCours, progression) = await TrouverEnigmeEnCoursAsync(partieId);
 
+            if (enigmeEnCours == null)
+            {
+                return null;
+            }
+
+            progression = ObtenirOuCreerProgression(partieId, enigmeEnCours, progression);
+
+            int nombreIndicesDispos = enigmeEnCours.Indices.Count();
+            int nombreIndicesUtilises = progression.NombreIndicesUtilises;
+
+            if (nombreIndicesUtilises >= nombreIndicesDispos)
+            {
+                return null;
+            }
+
+            string indice = enigmeEnCours.Indices[nombreIndicesUtilises];
+
+            ResultatSuiteDemandeIndiceDTO resultat = new ResultatSuiteDemandeIndiceDTO { Indice = indice };
+
+            progression.NombreIndicesUtilises++;
+            await _dbContext.SaveChangesAsync();
+
+            return resultat;
+        }
+
+        // Private
 
         private async Task<(Enigme? enigme, ProgressionEnigme? progression)> TrouverEnigmeEnCoursAsync(int partieId)
         {
@@ -160,6 +177,24 @@ namespace JeuDePiste.Api.Services
             return (enigmeEnCours, progressionEnigme);
         }
 
+        private ProgressionEnigme ObtenirOuCreerProgression(int partieId, Enigme enigme, ProgressionEnigme? progression)
+        {
+            if (progression == null)
+            {
+                progression = new ProgressionEnigme
+                {
+                    PartieId = partieId,
+                    EnigmeId = enigme.Id,
+                    Statut = StatutEnigme.EnCours,
+                    NombreIndicesUtilises = 0,
+                    NombreTentatives = 0
+                };
+
+                _dbContext.ProgressionsEnigmes.Add(progression);
+            }
+
+            return progression;
+        }
 
     }
 }

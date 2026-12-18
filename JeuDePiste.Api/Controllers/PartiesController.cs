@@ -86,5 +86,25 @@ namespace JeuDePiste.Api.Controllers
 
         }
 
+        [HttpPost("{partieId:int}/indices")]
+        public async Task<ActionResult<ResultatSuiteDemandeIndiceDTO>> DemanderIndice(int partieId)
+        {
+            bool partieExistante = await _partieService.PartieExisteAsync(partieId);
+
+            if (!partieExistante)
+            {
+                return NotFound();
+            }
+
+            ResultatSuiteDemandeIndiceDTO? indiceDTO = await _partieService.TraiterDemandeIndiceAsync(partieId);
+
+            if (indiceDTO == null)
+            {
+                return Conflict();
+            }
+
+            return Ok(indiceDTO);
+        }
+
     }
 }

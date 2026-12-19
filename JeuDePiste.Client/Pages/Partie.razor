@@ -57,9 +57,43 @@ else
     {
         <input class="form-control" @bind="reponseSaisie" />
         <button class="btn btn-primary" @onclick="EnvoyerReponse">Envoyer réponse</button>
+
+        // On vérifie s'il y a des indices dispos de base pour l'énigme en cours
+
+        @if (enigme.NombreIndices <= 0)
+        {
+            <button class="btn btn-secondary" @onclick="DemanderIndice">Aucun indice disponible</button>
+        }
+        else
+        {
+            int indicesRestants = enigme.NombreIndices - enigme.IndicesDejaReveles.Count();
+
+            @if (enigme.IndicesDejaReveles.Count() >= enigme.NombreIndices)
+            {
+                <button class="btn btn-secondary" disabled="@(indicesRestants == 0)" @onclick="DemanderIndice">Demander Indice (@indicesRestants restant)</button>
+            }
+            else if (indicesRestants == 1)
+            {
+                <button class="btn btn-primary" @onclick="DemanderIndice">Demander Indice @(indicesRestants > 1 ? "restants" : "restant")</button>
+            }
+            
+        }
+
+        @if (enigme.IndicesDejaReveles.Count() > 0)
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Indice</th>
+                    </tr>
+                </thead>
+            </table>
+            @foreach (var indice in enigme.IndicesDejaReveles)
+            {
+                <li>@indice</li>
+            }
+        }
     }
-
-
 }
 
 
@@ -105,6 +139,22 @@ else
         ResultatSuiteReponseDTO? resultat = await reponse.Content.ReadFromJsonAsync<ResultatSuiteReponseDTO>();
 
         dernierResultat = resultat;
+    }
+
+    private async Task DemanderIndice()
+    {
+        HttpResponseMessage reponse = await Http.PostAsync($"api/parties/{PartieId}/indices", null);
+
+        bool succes = reponse.IsSuccessStatusCode;
+
+        ResultatSuiteDemandeIndiceDTO? resultat = await reponse.Content.ReadFromJsonAsync<ResultatSuiteDemandeIndiceDTO>();
+
+        if (succes && resultat != null)
+        {
+            enigme.IndicesDejaReveles.Add(resultat.Indice);                    
+        }
+
+
     }
 
 
